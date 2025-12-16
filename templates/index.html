@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SSL Certificate Checker</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            overflow: hidden;
+        }
+        .header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+        .header h1 { font-size: 2.5em; margin-bottom: 10px; }
+        .header p { opacity: 0.9; }
+        .controls {
+            padding: 20px;
+            background: #f8f9fa;
+            border-bottom: 1px solid #dee2e6;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .btn {
+            background: #667eea;
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 16px;
+            transition: background 0.3s;
+        }
+        .btn:hover { background: #5568d3; }
+        .btn:disabled { background: #ccc; cursor: not-allowed; }
+        .summary {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            padding: 30px;
+            background: #f8f9fa;
+        }
+        .summary-card {
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            text-align: center;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+        .summary-card h3 { color: #666; font-size: 0.9em; margin-bottom: 10px; }
+        .summary-card .value { font-size: 2.5em; font-weight: bold; }
+        .summary-card.valid .value { color: #28a745; }
+        .summary-card.warning .value { color: #ffc107; }
+        .summary-card.error .value { color: #dc3545; }
+        .summary-card.critical .value { color: #dc3545; }
+        .results {
+            padding: 30px;
+        }
+        .result-item {
+            background: white;
+            border-left: 4px solid #667eea;
+            padding: 20px;
+            margin-bottom: 15px;
+            border-radius: 6px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+        .result-item.error { border-left-color: #dc3545; }
+        .result-item.warning { border-left-color: #ffc107; }
+        .result-item.critical { border-left-color: #dc3545; background: #fff5f5; }
+        .result-item.valid { border-left-color: #28a745; }
+        .result-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 10px;
+        }
+        .domain { font-size: 1.3em; font-weight: bold; color: #333; }
+        .alert-badge {
+            padding: 6px 12px;
+            border-radius: 20px;
+            font-size: 0.85em;
+            font-weight: bold;
+        }
+        .alert-badge.INFO { background: #e7f3ff; color: #0066cc; }
+        .alert-badge.WARNING { background: #fff3cd; color: #856404; }
+        .alert-badge.ERROR { background: #f8d7da; color: #721c24; }
+        .alert-badge.CRITICAL { background: #f8d7da; color: #721c24; }
+        .result-details {
+            color: #666;
+            line-height: 1.8;
+        }
+        .result-details strong { color: #333; }
+        .error-message {
+            padding: 30px;
+            text-align: center;
+            color: #dc3545;
+            background: #fff5f5;
+            border-radius: 6px;
+            margin: 20px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🔒 SSL/TLS Certificate Checker</h1>
+            {% if data.success %}
+            <p>Generated: {{ data.generated }}</p>
+            {% else %}
+            <p>Error occurred</p>
+            {% endif %}
+        </div>
+        <div class="controls">
+            {% if data.success %}
+            <div><strong>Total websites checked: {{ data.total }}</strong></div>
+            {% else %}
+            <div><strong>Error: {{ data.error }}</strong></div>
+            {% endif %}
+            <button class="btn" onclick="triggerCheck()">🔄 Run New Check</button>
+        </div>
+        {% if data.success %}
+        <div class="summary">
+            <div class="summary-card valid">
+                <h3>Valid</h3>
+                <div class="value">{{ data.summary.valid }}</div>
+            </div>
+            <div class="summary-card warning">
+                <h3>Warnings</h3>
+                <div class="value">{{ data.summary.warnings }}</div>
+            </div>
+            <div class="summary-card error">
+                <h3>Errors</h3>
+                <div class="value">{{ data.summary.errors }}</div>
+            </div>
+            <div class="summary-card critical">
+                <h3>Critical</h3>
+                <div class="value">{{ data.summary.critical }}</div>
+            </div>
+        </div>
+        <div class="results">
+            {% for result in data.results %}
+            <div class="result-item {{ result.alert_level.lower() }}">
+                <div class="result-header">
+                    <div class="domain">
+                        {% if result.is_valid %}✓{% else %}✗{% endif %} {{ result.domain }}
+                    </div>
+                    <span class="alert-badge {{ result.alert_level }}">{{ result.alert_level }}</span>
+                </div>
+                <div class="result-details">
+                    <div><strong>Expiration Date:</strong> 
+                        {% if result.expiration_date %}
+                            {{ result.expiration_date.split('T')[0] }} {{ result.expiration_date.split('T')[1].split('.')[0] }}
+                        {% else %}
+                            N/A
+                        {% endif %}
+                    </div>
+                    <div><strong>Days Until Expiry:</strong> {{ result.days_until_expiry }}</div>
+                    <div><strong>Status:</strong> {{ result.status }}</div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+        {% else %}
+        <div class="error-message">
+            <h2>Error: {{ data.error }}</h2>
+            <p>Error Type: {{ data.error_type }}</p>
+        </div>
+        {% endif %}
+    </div>
+    <script>
+        async function triggerCheck() {
+            const btn = event.target;
+            btn.disabled = true;
+            btn.textContent = '⏳ Checking...';
+            
+            try {
+                const response = await fetch('/check', { method: 'POST' });
+                if (response.ok) {
+                    location.reload();
+                } else {
+                    alert('Error triggering check');
+                    btn.disabled = false;
+                    btn.textContent = '🔄 Run New Check';
+                }
+            } catch (error) {
+                alert('Error: ' + error.message);
+                btn.disabled = false;
+                btn.textContent = '🔄 Run New Check';
+            }
+        }
+    </script>
+</body>
+</html>
+

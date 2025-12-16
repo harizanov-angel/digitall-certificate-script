@@ -1,0 +1,52 @@
+# SSL/TLS Certificate Checker Configuration
+
+# List of websites to check
+websites:
+  - domain: google.com
+    port: 443
+  - domain: github.com
+    port: 443
+  - domain: stackoverflow.com
+    port: 443
+  - domain: example.com
+    port: 443
+  - domain: muc-hor-gw-0.haeutle-it.de # Invalid certificate
+    port: 443
+
+# Thresholds for warnings and errors (in days)
+thresholds:
+  warning: 30    # Show warning if certificate expires in 30 days or less
+  error: 14      # Show error if certificate expires in 14 days or less
+  critical: 7    # Show critical alert if certificate expires in 7 days or less
+
+# Performance optimization settings
+timeout: 10          # Connection timeout in seconds (default: 10)
+
+# Logging configuration
+logging:
+  level: INFO    # DEBUG, INFO, WARNING, ERROR, CRITICAL
+
+# Alerting configuration (optional)
+alerting:
+  enabled: false  # Set to true to enable alerting
+  
+  # Slack webhook configuration
+  slack:
+    webhook_url: ""  # Your Slack webhook URL (e.g., https://hooks.slack.com/services/...)
+  
+  # Microsoft Teams webhook configuration
+  teams:
+    webhook_url: ""  # Your Teams webhook URL
+  
+  # Email configuration (SMTP)
+  email:
+    enabled: false
+    host: smtp.gmail.com
+    port: 587
+    tls: true
+    username: ""  # SMTP username
+    password: ""  # SMTP password
+    from: ""      # Sender email address
+    to:           # List of recipient email addresses
+      - ""
+

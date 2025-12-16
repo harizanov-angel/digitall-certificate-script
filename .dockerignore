@@ -1,0 +1,60 @@
+# Git files
+.git
+.gitignore
+.gitattributes
+
+# Documentation (not needed in container)
+README.md
+TESTING_ALERTS.md
+*.md
+
+# Python cache and virtual environments
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+venv/
+env/
+ENV/
+.venv
+
+# IDE files
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+.DS_Store
+
+# Build artifacts
+*.egg-info/
+dist/
+build/
+*.egg
+
+# Testing
+.pytest_cache/
+.coverage
+htmlcov/
+.tox/
+
+# Kubernetes files (not needed in container)
+infra/k8s-*.yaml
+infra/deploy-k8s.sh
+infra/get-report.sh
+infra/kubectl
+
+# Docker files (not needed inside container)
+infra/Dockerfile
+infra/build.sh
+infra/.dockerignore
+
+# Logs
+*.log
+
+# Temporary files
+*.tmp
+*.bak
+*.swp
+
